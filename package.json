@@ -1,4 +1,27 @@
 {
+  "name": "workflow-backend-depi-graduation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ziad-mo205/WorkFlow-Backend-DEPI-Graduation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ziad-mo205/WorkFlow-Backend-DEPI-Graduation/issues"
+  },
+  "homepage": "https://github.com/Ziad-mo205/WorkFlow-Backend-DEPI-Graduation#readme",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
   "dependencies": {
     "cloudinary": "^2.11.0",
     "dotenv": "^18.0.10",

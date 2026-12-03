@@ -1,7 +1,5 @@
 const express = require("express");
 const connectdb = require("./config/db.js");
-require("dotenv").config();
-const user_router = require("./routes/users/user.routes.js");
 
 const app = express();
 

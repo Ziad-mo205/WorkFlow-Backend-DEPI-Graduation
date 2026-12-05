@@ -1,27 +1,15 @@
 const mongoose = require("mongoose");
+const { mongodbUrl } = require("./env");
 
-let cached_connection = null;
+let connecting = null;
 
 const connectdb = async () => {
-  try {
-    const MONGODB_URL = process.env.MONGODB_URL;
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
 
-    if (!MONGODB_URL) {
-      throw new Error("MONGODB_URL is missing in .env file");
-    }
-
-    if (mongoose.connection.readyState === 1) {
-      return mongoose.connection;
-    }
-
-    if (cached_connection) {
-      return cached_connection;
-    }
-
-    cached_connection = mongoose
-      .connect(MONGODB_URL, {
+  if (!connecting) {
+    connecting = mongoose
+      .connect(mongodbUrl, {
         maxPoolSize: 5,
-        bufferCommands: false,
         serverSelectionTimeoutMS: 10000,
         socketTimeoutMS: 45000,
       })
@@ -30,15 +18,12 @@ const connectdb = async () => {
         return mongoose.connection;
       })
       .catch((err) => {
-        cached_connection = null;
-        console.log("DB connection failed:", err.message);
-        return null;
+        connecting = null;
+        throw err;
       });
-
-    return await cached_connection;
-  } catch (e) {
-    console.log(`DB disconnected due to: ${e.message}`);
   }
+
+  return connecting;
 };
 
 module.exports = connectdb;

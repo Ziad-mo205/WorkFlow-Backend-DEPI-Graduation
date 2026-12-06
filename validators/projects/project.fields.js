@@ -1,5 +1,5 @@
-const { z, objectId, isoDate } = require("./common");
-const { PRIORITIES, PROJECT_STATUSES } = require("../config/constants");
+const { z, objectId, isoDate } = require("../common");
+const { PRIORITIES, PROJECT_STATUSES } = require("../../config/constants");
 
 const fields = {
   name: z
@@ -22,17 +22,4 @@ const datesError = {
   path: ["dueDate"],
 };
 
-exports.createProject = z
-  .object({
-    name: fields.name,
-    description: fields.description.optional(),
-    status: fields.status.optional(),
-    priority: fields.priority.optional(),
-    manager: fields.manager.optional(),
-    members: fields.members.optional(),
-    startDate: fields.startDate.optional(),
-    dueDate: fields.dueDate,
-  })
-  .refine(datesOk, datesError);
-
-exports.updateProject = z.object(fields).partial().refine(datesOk, datesError);
+module.exports = { fields, datesOk, datesError };

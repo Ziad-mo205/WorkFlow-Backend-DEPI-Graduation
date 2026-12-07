@@ -1,19 +1,25 @@
 const Project = require("../../model/project.model");
+const User = require("../../model/user.model");
+const ApiError = require("../../utils/ApiError");
 const sendResponse = require("../../utils/response");
 const { parseISODate } = require("../../utils/dates");
-const { logActivity } = require("../../services/activity.service");
-const {
-  PROJECT_POPULATE,
-  assertPeopleExist,
-  withProgress,
-} = require("../../services/project.service");
 
 const createProject = async (req, res) => {
   const { startDate, dueDate, members = [], manager, ...rest } = req.body;
 
   const managerId = manager || req.user.id;
   const people = [...new Set([managerId, ...members])];
-  await assertPeopleExist(people);
+
+  const found = await User.countDocuments({
+    _id: { $in: people },
+    status: { $ne: "Inactive" },
+  });
+  if (found !== people.length) {
+    throw new ApiError(
+      400,
+      "One or more selected people don’t exist or are inactive.",
+    );
+  }
 
   const project = await Project.create({
     ...rest,
@@ -24,16 +30,11 @@ const createProject = async (req, res) => {
     createdBy: req.user._id,
   });
 
-  logActivity(
-    req.user._id,
-    `New project created: ${project.name}`,
-    "Project",
-    project._id,
-  );
-
-  await project.populate(PROJECT_POPULATE);
-  const [item] = await withProgress([project]);
-  return sendResponse(res, 201, "Project created.", item);
+  await project.populate([
+    { path: "manager", select: "name jobTitle" },
+    { path: "members", select: "name jobTitle" },
+  ]);
+  return sendResponse(res, 201, "Project created.", project);
 };
 
 module.exports = createProject;

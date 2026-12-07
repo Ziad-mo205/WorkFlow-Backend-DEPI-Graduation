@@ -4,12 +4,9 @@ const connectdb = require("../config/db");
 const User = require("../model/user.model");
 const Project = require("../model/project.model");
 const Task = require("../model/task.model");
-const Leave = require("../model/leave.model");
-const Announcement = require("../model/announcement.model");
-const Activity = require("../model/activity.model");
 const Counter = require("../model/counter.model");
 const { nextTaskCode } = require("../services/code.service");
-const { DAY, startOfToday, countWorkingDays } = require("../utils/dates");
+const { DAY, startOfToday } = require("../utils/dates");
 
 const inDays = (n) => new Date(startOfToday().getTime() + n * DAY);
 
@@ -26,9 +23,7 @@ const run = async () => {
       return;
     }
     await Promise.all(
-      [User, Project, Task, Leave, Announcement, Activity, Counter].map((m) =>
-        m.deleteMany({}),
-      ),
+      [User, Project, Task, Counter].map((m) => m.deleteMany({})),
     );
   }
 
@@ -39,7 +34,6 @@ const run = async () => {
       password: "Admin1234",
       role: "Admin",
       jobTitle: "System Administrator",
-      department: "IT",
     },
     {
       name: "Omar Khaled",
@@ -47,35 +41,30 @@ const run = async () => {
       password: "Manager1234",
       role: "Manager",
       jobTitle: "Project Manager",
-      department: "Delivery",
     },
     {
       name: "Sara Mostafa",
       email: "employee@workflow.com",
       password: "Employee1234",
       jobTitle: "Frontend Developer",
-      department: "Engineering",
     },
     {
       name: "Ahmed Youssef",
       email: "ahmed@workflow.com",
       password: "Employee1234",
       jobTitle: "UI Designer",
-      department: "Design",
     },
     {
       name: "Mona Adel",
       email: "mona@workflow.com",
       password: "Employee1234",
       jobTitle: "Backend Developer",
-      department: "Engineering",
     },
     {
       name: "Laila Tarek",
       email: "laila@workflow.com",
       password: "Employee1234",
       jobTitle: "QA Engineer",
-      department: "Quality",
     },
   ]);
 
@@ -133,93 +122,20 @@ const run = async () => {
       status,
       dueDate: inDays(due),
       createdBy: manager._id,
-      checklist: [
-        { title: "Review requirements" },
-        { title: "Implement", completed: status !== "To Do" },
-      ],
     });
     if (status === "Completed")
       await Task.updateOne({ _id: task._id }, { completedAt: inDays(doneIn) });
   }
 
-  await Leave.create([
-    {
-      employee: sara._id,
-      type: "Annual leave",
-      startDate: inDays(10),
-      endDate: inDays(14),
-      days: countWorkingDays(inDays(10), inDays(14)),
-      reason: "Family event in Alexandria.",
-    },
-    {
-      employee: mona._id,
-      type: "Sick leave",
-      startDate: inDays(7),
-      endDate: inDays(9),
-      days: countWorkingDays(inDays(7), inDays(9)),
-      reason: "Doctor appointment and rest.",
-    },
-    {
-      employee: ahmed._id,
-      type: "Emergency",
-      startDate: inDays(-6),
-      endDate: inDays(-4),
-      days: countWorkingDays(inDays(-6), inDays(-4)),
-      reason: "Urgent family matter.",
-      status: "Rejected",
-      rejectionReason: "Critical release this week.",
-      reviewedBy: manager._id,
-      reviewedAt: new Date(),
-    },
-  ]);
-
-  await Announcement.create([
-    {
-      title: "Office closed for National Day",
-      content:
-        "The office will be closed on Sunday and reopen on Monday. Remote work is optional.",
-      isImportant: true,
-      author: admin._id,
-    },
-    {
-      title: "Q4 planning kickoff",
-      content:
-        "Join us Sunday at 10:00 to review quarterly goals and project priorities.",
-      audience: "Management",
-      author: manager._id,
-    },
-    {
-      title: "New leave request process",
-      content:
-        "Leave requests are now submitted through WorkFlow and approved by your manager.",
-      author: admin._id,
-    },
-  ]);
-
-  await Activity.create([
-    {
-      actor: admin._id,
-      action: "New employee added: Laila Tarek",
-      entityType: "User",
-      entityId: laila._id,
-    },
-    {
-      actor: manager._id,
-      action: "New project created: Nile Pay",
-      entityType: "Project",
-      entityId: projects[2]._id,
-    },
-    {
-      actor: manager._id,
-      action: "Leave request rejected (Emergency)",
-      entityType: "Leave",
-    },
-  ]);
-
   console.log("Seed done. Demo logins:");
   console.log("  Admin    admin@workflow.com    / Admin1234");
   console.log("  Manager  manager@workflow.com  / Manager1234");
   console.log("  Employee employee@workflow.com / Employee1234");
+  console.log("\nIDs for testing:");
+  projects.forEach((p) => console.log(`  project  ${p.name}: ${p.id}`));
+  [sara, ahmed, mona, laila].forEach((u) =>
+    console.log(`  employee ${u.name}: ${u.id}`),
+  );
 };
 
 run()

@@ -3,11 +3,6 @@ const bcrypt = require("bcryptjs");
 const jsonOptions = require("./json.options");
 const { ROLES, USER_STATUSES } = require("../config/constants");
 
-const balance = (total) => ({
-  total: { type: Number, default: total, min: 0 },
-  used: { type: Number, default: 0, min: 0 },
-});
-
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -28,29 +23,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: "Employee" },
     status: { type: String, enum: USER_STATUSES, default: "Active" },
     jobTitle: { type: String, trim: true, maxlength: 80, default: "" },
-    department: { type: String, trim: true, maxlength: 60, default: "" },
-    phone: { type: String, trim: true, default: "" },
-    language: { type: String, enum: ["English", "Arabic"], default: "English" },
-    timeZone: { type: String, default: "Africa/Cairo" },
-    startDate: { type: Date, default: Date.now },
-    avatar: { url: String, publicId: String },
-    prefs: {
-      taskAlerts: { type: Boolean, default: true },
-      deadlineAlerts: { type: Boolean, default: true },
-      leaveAlerts: { type: Boolean, default: true },
-    },
-    leaveBalance: {
-      annual: balance(21),
-      sick: balance(10),
-      emergency: balance(3),
-    },
     passwordChangedAt: Date,
   },
   { timestamps: true },
 );
 
 userSchema.index({ role: 1, status: 1 });
-userSchema.index({ department: 1 });
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;

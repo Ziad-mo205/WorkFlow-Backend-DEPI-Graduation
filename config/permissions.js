@@ -1,24 +1,12 @@
 const PERMISSIONS = {
-  "user:list": ["Admin", "Manager"],
-  "user:read": ["Admin", "Manager"],
-  "user:create": ["Admin"],
-  "user:update": ["Admin"],
-  "user:role": ["Admin"],
-  "user:deactivate": ["Admin"],
+  "dashboard:manager": ["Admin", "Manager"],
 
   "project:create": ["Admin", "Manager"],
-  "project:update": ["Admin", "Manager"],
-  "project:delete": ["Admin", "Manager"],
 
+  "task:read": ["Admin", "Manager"],
   "task:create": ["Admin", "Manager"],
   "task:update": ["Admin", "Manager"],
   "task:delete": ["Admin", "Manager"],
-
-  "leave:review": ["Admin", "Manager"],
-  "announcement:write": ["Admin", "Manager"],
-
-  "dashboard:manager": ["Admin", "Manager"],
-  "dashboard:admin": ["Admin"],
 };
 
 const can = (user, permission) =>

@@ -18,14 +18,6 @@ const toApiError = (err) => {
     const message = `This ${field} is already in use.`;
     return new ApiError(409, message, [{ field, message }]);
   }
-  if (err.name === "MulterError") {
-    return new ApiError(
-      400,
-      err.code === "LIMIT_FILE_SIZE"
-        ? "The image must be smaller than 2 MB."
-        : err.message,
-    );
-  }
   if (err.type === "entity.parse.failed")
     return new ApiError(400, "The request body is not valid JSON.");
   if (err.type === "entity.too.large")

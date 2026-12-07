@@ -1,6 +1,5 @@
 const express = require("express");
 const cors = require("cors");
-const helmet = require("helmet");
 const { clientUrls } = require("./config/env");
 const connectdb = require("./config/db");
 const ApiError = require("./utils/ApiError");
@@ -9,7 +8,6 @@ const custom_error = require("./middleware/error.middleware");
 
 const app = express();
 
-app.use(helmet());
 app.use(cors({ origin: clientUrls }));
 app.use(express.json({ limit: "1mb" }));
 

@@ -1,12 +1,14 @@
 const router = require("express").Router();
-const c = require("../../controllers/dashboard.controller");
+const dashboard = require("../../controllers/dashboard");
 const { protect } = require("../../middleware/auth.middleware");
 const authorize = require("../../middleware/authorize.middleware");
 
 router.use(protect);
 
-router.get("/employee", c.employee);
-router.get("/manager", authorize("dashboard:manager"), c.manager);
-router.get("/admin", authorize("dashboard:admin"), c.admin);
+router.get(
+  "/manager",
+  authorize("dashboard:manager"),
+  dashboard.getManagerDashboard,
+);
 
 module.exports = router;

@@ -4,21 +4,6 @@ const { PRIORITIES, TASK_STATUSES } = require("../config/constants");
 
 const { ObjectId } = mongoose.Schema.Types;
 
-const checklistSchema = new mongoose.Schema({
-  title: { type: String, required: true, trim: true, maxlength: 120 },
-  completed: { type: Boolean, default: false },
-});
-checklistSchema.set("toJSON", jsonOptions());
-
-const commentSchema = new mongoose.Schema(
-  {
-    author: { type: ObjectId, ref: "User", required: true },
-    text: { type: String, required: true, trim: true, maxlength: 500 },
-  },
-  { timestamps: { createdAt: true, updatedAt: false } },
-);
-commentSchema.set("toJSON", jsonOptions());
-
 const taskSchema = new mongoose.Schema(
   {
     code: { type: String, required: true, unique: true },
@@ -35,8 +20,6 @@ const taskSchema = new mongoose.Schema(
     priority: { type: String, enum: PRIORITIES, default: "Medium" },
     status: { type: String, enum: TASK_STATUSES, default: "To Do" },
     dueDate: { type: Date, required: [true, "Due date is required."] },
-    checklist: [checklistSchema],
-    comments: [commentSchema],
     completedAt: Date,
     createdBy: { type: ObjectId, ref: "User", required: true },
   },

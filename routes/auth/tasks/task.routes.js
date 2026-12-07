@@ -1,27 +1,31 @@
 const router = require("express").Router();
-const c = require("../../controllers/task.controller");
+const tasks = require("../../controllers/tasks");
 const { protect } = require("../../middleware/auth.middleware");
 const authorize = require("../../middleware/authorize.middleware");
 const {
   validate,
   validateObjectId,
 } = require("../../middleware/validate.middleware");
-const v = require("../../validators/task.validator");
+const createTaskSchema = require("../../validators/tasks/create-task.validator");
+const updateTaskSchema = require("../../validators/tasks/update-task.validator");
 
 router.use(protect);
 router.param("id", validateObjectId);
 
-router.get("/", c.list);
-router.post("/", authorize("task:create"), validate(v.createTask), c.create);
-router.get("/:id", c.getOne);
+router.get("/", authorize("task:read"), tasks.getTasks);
+router.post(
+  "/",
+  authorize("task:create"),
+  validate(createTaskSchema),
+  tasks.createTask,
+);
+router.get("/:id", authorize("task:read"), tasks.getTask);
 router.patch(
   "/:id",
   authorize("task:update"),
-  validate(v.updateTask),
-  c.update,
+  validate(updateTaskSchema),
+  tasks.updateTask,
 );
-router.patch("/:id/progress", validate(v.progress), c.progress);
-router.post("/:id/comments", validate(v.comment), c.addComment);
-router.delete("/:id", authorize("task:delete"), c.remove);
+router.delete("/:id", authorize("task:delete"), tasks.deleteTask);
 
 module.exports = router;

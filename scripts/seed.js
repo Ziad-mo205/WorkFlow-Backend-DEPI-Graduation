@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 const { nodeEnv } = require("../config/env");
 const connectdb = require("../config/db");
 const User = require("../model/user.model");
@@ -27,43 +28,47 @@ const run = async () => {
     );
   }
 
+  const adminPassword = await bcrypt.hash("Admin1234", 10);
+  const managerPassword = await bcrypt.hash("Manager1234", 10);
+  const employeePassword = await bcrypt.hash("Employee1234", 10);
+
   const [admin, manager, sara, ahmed, mona, laila] = await User.create([
     {
       name: "Nour Hassan",
       email: "admin@workflow.com",
-      password: "Admin1234",
+      password: adminPassword,
       role: "Admin",
       jobTitle: "System Administrator",
     },
     {
       name: "Omar Khaled",
       email: "manager@workflow.com",
-      password: "Manager1234",
+      password: managerPassword,
       role: "Manager",
       jobTitle: "Project Manager",
     },
     {
       name: "Sara Mostafa",
       email: "employee@workflow.com",
-      password: "Employee1234",
+      password: employeePassword,
       jobTitle: "Frontend Developer",
     },
     {
       name: "Ahmed Youssef",
       email: "ahmed@workflow.com",
-      password: "Employee1234",
+      password: employeePassword,
       jobTitle: "UI Designer",
     },
     {
       name: "Mona Adel",
       email: "mona@workflow.com",
-      password: "Employee1234",
+      password: employeePassword,
       jobTitle: "Backend Developer",
     },
     {
       name: "Laila Tarek",
       email: "laila@workflow.com",
-      password: "Employee1234",
+      password: employeePassword,
       jobTitle: "QA Engineer",
     },
   ]);

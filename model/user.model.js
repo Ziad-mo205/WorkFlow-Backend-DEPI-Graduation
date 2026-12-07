@@ -23,18 +23,17 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: "Employee" },
     status: { type: String, enum: USER_STATUSES, default: "Active" },
     jobTitle: { type: String, trim: true, maxlength: 80, default: "" },
+    department: { type: String, trim: true, maxlength: 80, default: "" },
+    avatar: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
+    },
     passwordChangedAt: Date,
   },
   { timestamps: true },
 );
 
 userSchema.index({ role: 1, status: 1 });
-
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
-  this.password = await bcrypt.hash(this.password, 12);
-  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
-});
 
 userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);

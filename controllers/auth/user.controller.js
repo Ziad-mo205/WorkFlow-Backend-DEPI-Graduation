@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
 const User = require("../model/user.model");
 const ApiError = require("../utils/ApiError");
 const sendResponse = require("../utils/response");
@@ -58,10 +59,11 @@ exports.create = async (req, res) => {
   const temporaryPassword = password
     ? null
     : crypto.randomBytes(9).toString("base64url");
+  const hashedPassword = await bcrypt.hash(password || temporaryPassword, 10);
 
   const user = await User.create({
     ...rest,
-    password: password || temporaryPassword,
+    password: hashedPassword,
     ...(startDate && { startDate: parseISODate(startDate) }),
   });
 
@@ -82,7 +84,15 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   const user = await findOrFail(req.params.id);
-  const { startDate, status, ...rest } = req.body;
+  const { startDate, status, password, passwordChangedAt, ...rest } = req.body;
+
+  if (password !== undefined) {
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+      throw new ApiError(400, "Password must have at least 8 characters and no more than 72 bytes.");
+    }
+    user.password = await bcrypt.hash(password, 10);
+    user.passwordChangedAt = new Date(Date.now() - 1000);
+  }
 
   if (status === "Inactive") {
     if (user.id === req.user.id)
@@ -131,7 +141,10 @@ exports.deactivate = async (req, res) => {
 };
 
 exports.updateMe = async (req, res) => {
-  const { prefs, ...rest } = req.body;
+  const { prefs, password, passwordChangedAt, ...rest } = req.body;
+  if (password !== undefined || passwordChangedAt !== undefined) {
+    throw new ApiError(400, "Use the change-password action to update your password.");
+  }
   const user = req.user;
 
   user.set(rest);

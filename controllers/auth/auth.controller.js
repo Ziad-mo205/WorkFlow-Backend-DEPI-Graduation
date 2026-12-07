@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 const User = require("../model/user.model");
 const ApiError = require("../utils/ApiError");
 const sendResponse = require("../utils/response");
@@ -22,10 +23,11 @@ const sendAuth = (res, status, message, user) =>
 
 exports.signup = async (req, res) => {
   const { name, email, password, jobTitle, department } = req.body;
+  const hashedPassword = await bcrypt.hash(password, 10);
   const user = await User.create({
     name,
     email,
-    password,
+    password: hashedPassword,
     jobTitle,
     department,
     role: "Employee",
@@ -59,7 +61,11 @@ exports.changePassword = async (req, res) => {
     const message = "Your current password is incorrect.";
     throw new ApiError(400, message, [{ field: "currentPassword", message }]);
   }
-  user.password = req.body.newPassword;
+  if (typeof req.body.newPassword !== "string" || req.body.newPassword.length < 8 || Buffer.byteLength(req.body.newPassword, "utf8") > 72) {
+    throw new ApiError(400, "Password must have at least 8 characters and no more than 72 bytes.");
+  }
+  user.password = await bcrypt.hash(req.body.newPassword, 10);
+  user.passwordChangedAt = new Date(Date.now() - 1000);
   await user.save();
   return sendAuth(res, 200, "Password updated.", user);
 };

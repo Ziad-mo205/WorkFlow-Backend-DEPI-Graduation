@@ -16,6 +16,7 @@ const projectSchema = new mongoose.Schema(
     description: { type: String, trim: true, maxlength: 1000, default: "" },
     status: { type: String, enum: PROJECT_STATUSES, default: "Active" },
     priority: { type: String, enum: PRIORITIES, default: "Medium" },
+    progress: { type: Number, default: 0, min: 0, max: 100 },
     manager: { type: ObjectId, ref: "User", required: true },
     members: [{ type: ObjectId, ref: "User" }],
     startDate: Date,

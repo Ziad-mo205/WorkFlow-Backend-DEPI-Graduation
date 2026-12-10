@@ -5,7 +5,7 @@ router.get("/health", (req, res) =>
     status: 200,
     message: "OK",
     data: { uptime: Math.round(process.uptime()) },
-  }),
+  })
 );
 
 router.use("/auth", require("./auth/auth.routes"));

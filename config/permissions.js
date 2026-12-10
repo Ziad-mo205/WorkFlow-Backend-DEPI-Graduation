@@ -1,11 +1,14 @@
 const PERMISSIONS = {
   "dashboard:manager": ["Admin", "Manager"],
 
+  "project:read": ["Admin", "Manager", "Employee"],
   "project:create": ["Admin", "Manager"],
+  "project:update": ["Admin", "Manager"],
+  "project:delete": ["Admin", "Manager"],
 
-  "task:read": ["Admin", "Manager"],
+  "task:read": ["Admin", "Manager", "Employee"],
   "task:create": ["Admin", "Manager"],
-  "task:update": ["Admin", "Manager"],
+  "task:update": ["Admin", "Manager", "Employee"],
   "task:delete": ["Admin", "Manager"],
 };
 

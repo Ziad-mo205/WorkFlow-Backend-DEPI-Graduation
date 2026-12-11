@@ -2,6 +2,10 @@ const ApiError = require("../utils/ApiError");
 
 const toApiError = (err) => {
   if (err instanceof ApiError) return err;
+  if (err.code === "LIMIT_FILE_SIZE")
+    return new ApiError(400, "Photo must be 2 MB or smaller.");
+  if (err.name === "MulterError")
+    return new ApiError(400, "Upload one photo using the image field.");
 
   if (err.name === "ValidationError") {
     const errors = Object.values(err.errors).map((e) => ({

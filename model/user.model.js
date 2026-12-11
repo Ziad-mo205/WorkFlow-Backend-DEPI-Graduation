@@ -24,65 +24,32 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    password: {
-      type: String,
-      required: [true, "Password is required."],
-      minlength: 6,
-      select: false,
-    },
-    role: {
-      type: String,
-      enum: ROLES,
-      default: "Employee",
-    },
-    status: {
-      type: String,
-      enum: USER_STATUSES,
-      default: "Active",
-    },
-    jobTitle: {
-      type: String,
-      trim: true,
-      maxlength: 80,
-      default: "",
-    },
-    department: {
-      type: String,
-      trim: true,
-      maxlength: 60,
-      default: "",
-    },
-    phone: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-    language: {
-      type: String,
-      enum: ["English", "Arabic"],
-      default: "English",
-    },
-    timeZone: {
-      type: String,
-      default: "Africa/Cairo",
-    },
-    startDate: {
-      type: Date,
-      default: Date.now,
-    },
-    avatar: {
-      url: String,
-      publicId: String,
-    },
+    password: { type: String, required: true, select: false },
+    role: { type: String, enum: ROLES, default: "Employee" },
+    status: { type: String, enum: USER_STATUSES, default: "Active" },
+    jobTitle: { type: String, trim: true, maxlength: 80, default: "" },
+    department: { type: String, trim: true, maxlength: 80, default: "" },
+    phone: { type: String, trim: true, maxlength: 30, default: "" },
+    language: { type: String, enum: ["English", "Arabic"], default: "English" },
+    timeZone: { type: String, enum: ["Africa/Cairo", "UTC"], default: "Africa/Cairo" },
+    appearance: { type: String, enum: ["light", "dark"], default: "light" },
+    taskAlerts: { type: Boolean, default: true },
+    deadlineAlerts: { type: Boolean, default: true },
+    leaveAlerts: { type: Boolean, default: true },
+    startDate: { type: Date, default: Date.now },
     prefs: {
-      taskAlerts: { type: Boolean, default: true },
-      deadlineAlerts: { type: Boolean, default: true },
-      leaveAlerts: { type: Boolean, default: true },
+      taskAlerts: { type: Boolean, default: function () { return this.taskAlerts ?? true; } },
+      deadlineAlerts: { type: Boolean, default: function () { return this.deadlineAlerts ?? true; } },
+      leaveAlerts: { type: Boolean, default: function () { return this.leaveAlerts ?? true; } },
     },
     leaveBalance: {
       annual: balance(21),
       sick: balance(10),
       emergency: balance(3),
+    },
+    avatar: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
     },
     passwordChangedAt: Date,
   },
@@ -119,7 +86,6 @@ userSchema.virtual("initials").get(function () {
     .toUpperCase();
 });
 
-const baseJsonOptions = jsonOptions(["password", "passwordChangedAt"]);
-userSchema.set("toJSON", { ...baseJsonOptions, virtuals: true });
+userSchema.set("toJSON", { ...jsonOptions(["password", "passwordChangedAt"]), virtuals: true });
 
 module.exports = mongoose.model("User", userSchema);

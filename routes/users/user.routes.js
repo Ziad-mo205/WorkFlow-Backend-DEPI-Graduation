@@ -1,35 +1,20 @@
 const router = require("express").Router();
-const c = require("../../controllers/user.controller");
-const upload = require("../../middleware/multer.middleware");
+const c = require("../../controllers/users/user.controller");
 const { protect } = require("../../middleware/auth.middleware");
 const authorize = require("../../middleware/authorize.middleware");
-const {
-  validate,
-  validateObjectId,
-} = require("../../middleware/validate.middleware");
-const v = require("../../validators/user.validator");
+const { validateObjectId } = require("../../middleware/validate.middleware");
 
 router.use(protect);
 router.param("id", validateObjectId);
 
-router.patch("/me", validate(v.updateMe), c.updateMe);
-router.patch("/me/avatar", upload.single("avatar"), c.updateAvatar);
+router.patch("/me", c.updateMe);
 
 router.get("/", authorize("user:list"), c.list);
-router.post("/", authorize("user:create"), validate(v.createUser), c.create);
+router.post("/", authorize("user:create"), c.create);
 router.get("/:id", authorize("user:read"), c.getOne);
-router.patch(
-  "/:id",
-  authorize("user:update"),
-  validate(v.updateUser),
-  c.update,
-);
-router.patch(
-  "/:id/role",
-  authorize("user:role"),
-  validate(v.changeRole),
-  c.changeRole,
-);
+router.patch("/:id", authorize("user:update"), c.update);
+router.patch("/:id/role", authorize("user:role"), c.changeRole);
+router.patch("/:id/deactivate", authorize("user:deactivate"), c.deactivate);
 router.delete("/:id", authorize("user:deactivate"), c.deactivate);
 
 module.exports = router;

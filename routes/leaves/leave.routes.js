@@ -1,27 +1,16 @@
 const router = require("express").Router();
-const c = require("../../controllers/leave.controller");
+const c = require("../../controllers/leaves/leave.controller");
 const { protect } = require("../../middleware/auth.middleware");
 const authorize = require("../../middleware/authorize.middleware");
-const {
-  validate,
-  validateObjectId,
-} = require("../../middleware/validate.middleware");
-const v = require("../../validators/leave.validator");
+const { validateObjectId } = require("../../middleware/validate.middleware");
 
 router.use(protect);
 router.param("id", validateObjectId);
 
-router.get("/summary", c.summary);
 router.get("/", c.list);
-router.post("/", validate(v.createLeave), c.create);
+router.post("/", c.create);
 router.get("/:id", c.getOne);
+router.patch("/:id/review", authorize("leave:review"), c.review);
 router.delete("/:id", c.cancel);
-router.patch("/:id/approve", authorize("leave:review"), c.approve);
-router.patch(
-  "/:id/reject",
-  authorize("leave:review"),
-  validate(v.rejectLeave),
-  c.reject,
-);
 
 module.exports = router;

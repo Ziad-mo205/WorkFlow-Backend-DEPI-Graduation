@@ -12,5 +12,8 @@ router.use("/auth", require("./auth/auth.routes"));
 router.use("/dashboard", require("./dashboard/dashboard.routes"));
 router.use("/projects", require("./projects/project.routes"));
 router.use("/tasks", require("./tasks/task.routes"));
+router.use("/users", require("./users/user.routes"));
+router.use("/leaves", require("./leaves/leave.routes"));
+router.use("/announcements", require("./announcements/announcement.routes"));
 
 module.exports = router;

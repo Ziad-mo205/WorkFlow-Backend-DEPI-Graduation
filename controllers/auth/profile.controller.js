@@ -1,4 +1,3 @@
-const bcrypt = require("bcryptjs");
 const User = require("../../model/user.model");
 const ApiError = require("../../utils/ApiError");
 const validatePassword = require("../../utils/password");
@@ -37,6 +36,7 @@ exports.updateProfile = async (req, res, next) => {
         throw new ApiError(400, "Please choose a valid notification setting.");
       }
       user[field] = value === true || value === "true";
+      user.set(`prefs.${field}`, user[field]);
     }
     await user.validate();
     const existingUser = await User.findOne({ email: user.email, _id: { $ne: user._id } });
@@ -77,8 +77,7 @@ exports.changePassword = async (req, res, next) => {
       throw new ApiError(400, "Passwords do not match.");
     }
     const user = await User.findById(req.user.id).select("+password");
-    user.password = await bcrypt.hash(newPassword, 10);
-    user.passwordChangedAt = new Date(Date.now() - 1000);
+    user.password = newPassword;
     await user.save();
     res.status(200).json({
       message: "Password updated.",

@@ -1,5 +1,4 @@
 const User = require("../../model/user.model");
-const bcrypt = require("bcryptjs");
 const ApiError = require("../../utils/ApiError");
 const validatePassword = require("../../utils/password");
 const { uploadImage, deleteImage } = require("../../services/upload.service");
@@ -39,8 +38,6 @@ const register = async (req, res, next) => {
       throw new ApiError(409, "This email is already registered.");
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
     if (req.file) {
       image = await uploadImage(req.file.buffer);
     }
@@ -48,7 +45,7 @@ const register = async (req, res, next) => {
     user = await User.create({
       name: name.trim(),
       email: cleanEmail,
-      password: hashedPassword,
+      password,
       jobTitle: jobTitle.trim(),
       department: department.trim(),
       role: "Employee",

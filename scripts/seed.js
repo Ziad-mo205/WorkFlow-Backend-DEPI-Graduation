@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
 const { nodeEnv } = require("../config/env");
 const connectdb = require("../config/db");
 const User = require("../model/user.model");
@@ -28,9 +27,9 @@ const run = async () => {
     );
   }
 
-  const adminPassword = await bcrypt.hash("Admin1234!", 10);
-  const managerPassword = await bcrypt.hash("Manager1234!", 10);
-  const employeePassword = await bcrypt.hash("Employee1234!", 10);
+  const adminPassword = "Admin1234!";
+  const managerPassword = "Manager1234!";
+  const employeePassword = "Employee1234!";
 
   const [admin, manager, sara, ahmed, mona, laila] = await User.create([
     {

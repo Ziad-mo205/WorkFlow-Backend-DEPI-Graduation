@@ -1,6 +1,5 @@
 const path = require("path");
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
 require("dotenv").config({ path: path.resolve(__dirname, "../.env.demo-accounts"), quiet: true });
 const { nodeEnv } = require("../config/env");
 const connectdb = require("../config/db");
@@ -22,7 +21,7 @@ async function seedAuthUsers() {
       continue;
     }
     validatePassword(account.password);
-    await User.create({ ...account, password: await bcrypt.hash(account.password, 10) });
+    await User.create(account);
     console.log(`Created: ${account.email} (${account.role})`);
   }
 }

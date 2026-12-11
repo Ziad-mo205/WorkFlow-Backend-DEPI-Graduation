@@ -3,6 +3,11 @@ const bcrypt = require("bcryptjs");
 const jsonOptions = require("./json.options");
 const { ROLES, USER_STATUSES } = require("../config/constants");
 
+const balance = (total) => ({
+  total: { type: Number, default: total, min: 0 },
+  used: { type: Number, default: 0, min: 0 },
+});
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -31,6 +36,17 @@ const userSchema = new mongoose.Schema(
     taskAlerts: { type: Boolean, default: true },
     deadlineAlerts: { type: Boolean, default: true },
     leaveAlerts: { type: Boolean, default: true },
+    startDate: { type: Date, default: Date.now },
+    prefs: {
+      taskAlerts: { type: Boolean, default: function () { return this.taskAlerts ?? true; } },
+      deadlineAlerts: { type: Boolean, default: function () { return this.deadlineAlerts ?? true; } },
+      leaveAlerts: { type: Boolean, default: function () { return this.leaveAlerts ?? true; } },
+    },
+    leaveBalance: {
+      annual: balance(21),
+      sick: balance(10),
+      emergency: balance(3),
+    },
     avatar: {
       url: { type: String, default: "" },
       publicId: { type: String, default: "" },
@@ -41,6 +57,13 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, status: 1 });
+userSchema.index({ department: 1 });
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 12);
+  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
+});
 
 userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
@@ -63,6 +86,6 @@ userSchema.virtual("initials").get(function () {
     .toUpperCase();
 });
 
-userSchema.set("toJSON", jsonOptions(["password", "passwordChangedAt"]));
+userSchema.set("toJSON", { ...jsonOptions(["password", "passwordChangedAt"]), virtuals: true });
 
 module.exports = mongoose.model("User", userSchema);

@@ -1,6 +1,7 @@
 const User = require("../../model/user.model");
 const bcrypt = require("bcryptjs");
 const ApiError = require("../../utils/ApiError");
+const validatePassword = require("../../utils/password");
 const { uploadImage, deleteImage } = require("../../services/upload.service");
 
 const register = async (req, res, next) => {
@@ -26,9 +27,7 @@ const register = async (req, res, next) => {
       throw new ApiError(400, "Please enter a valid email.");
     }
 
-    if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
-      throw new ApiError(400, "Password must have at least 8 characters and no more than 72 bytes.");
-    }
+    validatePassword(password);
 
     if (confirmPassword !== undefined && password !== confirmPassword) {
       throw new ApiError(400, "Passwords do not match.");

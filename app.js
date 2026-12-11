@@ -3,7 +3,7 @@ const cors = require("cors");
 const { clientUrls } = require("./config/env");
 const connectdb = require("./config/db");
 const ApiError = require("./utils/ApiError");
-const routes = require("./routes/auth");
+const routes = require("./routes");
 const custom_error = require("./middleware/error.middleware");
 
 const app = express();

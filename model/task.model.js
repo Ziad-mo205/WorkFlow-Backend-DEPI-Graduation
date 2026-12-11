@@ -20,6 +20,19 @@ const taskSchema = new mongoose.Schema(
     priority: { type: String, enum: PRIORITIES, default: "Medium" },
     status: { type: String, enum: TASK_STATUSES, default: "To Do" },
     dueDate: { type: Date, required: [true, "Due date is required."] },
+    checklist: [
+      {
+        text: { type: String, required: true, trim: true },
+        completed: { type: Boolean, default: false },
+      },
+    ],
+    comments: [
+      {
+        user: { type: ObjectId, ref: "User" },
+        text: { type: String, required: true, trim: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     completedAt: Date,
     createdBy: { type: ObjectId, ref: "User", required: true },
   },

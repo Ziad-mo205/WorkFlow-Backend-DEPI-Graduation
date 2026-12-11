@@ -24,6 +24,13 @@ const userSchema = new mongoose.Schema(
     status: { type: String, enum: USER_STATUSES, default: "Active" },
     jobTitle: { type: String, trim: true, maxlength: 80, default: "" },
     department: { type: String, trim: true, maxlength: 80, default: "" },
+    phone: { type: String, trim: true, maxlength: 30, default: "" },
+    language: { type: String, enum: ["English", "Arabic"], default: "English" },
+    timeZone: { type: String, enum: ["Africa/Cairo", "UTC"], default: "Africa/Cairo" },
+    appearance: { type: String, enum: ["light", "dark"], default: "light" },
+    taskAlerts: { type: Boolean, default: true },
+    deadlineAlerts: { type: Boolean, default: true },
+    leaveAlerts: { type: Boolean, default: true },
     avatar: {
       url: { type: String, default: "" },
       publicId: { type: String, default: "" },

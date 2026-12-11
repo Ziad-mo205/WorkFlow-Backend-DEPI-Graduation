@@ -28,9 +28,9 @@ const run = async () => {
     );
   }
 
-  const adminPassword = await bcrypt.hash("Admin1234", 10);
-  const managerPassword = await bcrypt.hash("Manager1234", 10);
-  const employeePassword = await bcrypt.hash("Employee1234", 10);
+  const adminPassword = await bcrypt.hash("Admin1234!", 10);
+  const managerPassword = await bcrypt.hash("Manager1234!", 10);
+  const employeePassword = await bcrypt.hash("Employee1234!", 10);
 
   const [admin, manager, sara, ahmed, mona, laila] = await User.create([
     {
